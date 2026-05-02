@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: Ann Gaikovich
+      changes:
+        - createTable:
+            tableName: departments
+            remarks: "Отделения больницы"
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: name, type: VARCHAR(100), constraints: { nullable: false, unique: true } }
+              - column: { name: floor, type: INT }
+              - column: { name: phone_number, type: VARCHAR(20) }
+              - column: { name: created_at, type: TIMESTAMP, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addDefaultValue:
+            tableName: departments
+            columnName: updated_at
+            defaultValueComputed: CURRENT_TIMESTAMP

@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 3
+      author: Ann Gaikovich
+      changes:
+        - createTable:
+            tableName: hospitalizations
+            remarks: "Госпитализации пациентов"
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: patient_id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: ward_id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: doctor_id, type: BIGINT }
+              - column: { name: admission_date, type: DATE, constraints: { nullable: false } }
+              - column: { name: discharge_date, type: DATE }
+              - column: { name: created_at, type: TIMESTAMP, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addDefaultValue:
+            tableName: hospitalizations
+            columnName: updated_at
+            defaultValueComputed: CURRENT_TIMESTAMP
+        - addForeignKeyConstraint:
+            constraintName: fk_hospitalization_ward
+            baseTableName: hospitalizations
+            baseColumnNames: ward_id
+            referencedTableName: wards
+            referencedColumnNames: id
+            onDelete: RESTRICT

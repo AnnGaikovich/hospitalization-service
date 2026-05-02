@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2
+      author: Ann Gaikovich
+      changes:
+        - createTable:
+            tableName: wards
+            remarks: "Палаты стационара"
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: ward_number, type: VARCHAR(10), constraints: { nullable: false, unique: true } }
+              - column: { name: department_id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: capacity, type: INT, constraints: { nullable: false } }
+              - column: { name: current_occupancy, type: INT, defaultValue: 0, constraints: { nullable: false } }
+              - column: { name: gender_type, type: CHAR(1), constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addDefaultValue:
+            tableName: wards
+            columnName: updated_at
+            defaultValueComputed: CURRENT_TIMESTAMP
+        - addForeignKeyConstraint:
+            constraintName: fk_ward_department
+            baseTableName: wards
+            baseColumnNames: department_id
+            referencedTableName: departments
+            referencedColumnNames: id
+            onDelete: RESTRICT
+        - addCheckConstraint:
+            constraintName: chk_gender_type
+            tableName: wards
+            condition: gender_type IN ('M', 'F')

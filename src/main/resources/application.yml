@@ -1,0 +1,30 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: hospitalization-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/hospitalization_db
+    username: postgres
+    password: 123456
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+  session:
+    store-type: none
+
+app:
+  patient-service:
+    url: http://localhost:8081
+  schedule-service:
+    url: http://localhost:8082
+  jwt:
+    public-key: classpath:keys/public.pem
+
+logging:
+  level:
+    org.springframework.security: DEBUG
