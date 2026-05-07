@@ -4,13 +4,15 @@ import lombok.RequiredArgsConstructor;
 import org.example.hospitalizationservice.dto.*;
 import org.example.hospitalizationservice.entity.Department;
 import org.example.hospitalizationservice.entity.Ward;
+import org.example.hospitalizationservice.enums.GenderType;
 import org.example.hospitalizationservice.exception.DepartmentNotFoundException;
+import org.example.hospitalizationservice.exception.WardHasActivePatientsException;
 import org.example.hospitalizationservice.exception.WardNotFoundException;
 import org.example.hospitalizationservice.repository.DepartmentRepository;
+import org.example.hospitalizationservice.repository.HospitalizationRepository;
 import org.example.hospitalizationservice.repository.WardRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -19,6 +21,7 @@ import java.util.stream.Collectors;
 public class WardService {
     private final WardRepository wardRepository;
     private final DepartmentRepository departmentRepository;
+    private final HospitalizationRepository hospitalizationRepository;
 
     @Transactional
     public WardResponseDTO createWard(WardCreateRequestDTO request) {
@@ -29,11 +32,12 @@ public class WardService {
                 .departmentId(department.getId())
                 .capacity(request.getCapacity())
                 .currentOccupancy(0)
-                .genderType(request.getGenderType())
+                .genderType(GenderType.valueOf(request.getGenderType()))
                 .build();
         Ward saved = wardRepository.save(ward);
         return toResponse(saved, department.getName());
     }
+
 
     public List<WardResponseDTO> getAllWards() {
         return wardRepository.findAll().stream()
@@ -64,7 +68,9 @@ public class WardService {
             ward.setDepartmentId(department.getId());
         }
         if (request.getCapacity() != null) ward.setCapacity(request.getCapacity());
-        if (request.getGenderType() != null) ward.setGenderType(request.getGenderType());
+        if (request.getGenderType() != null) {
+            ward.setGenderType(request.getGenderType()); // напрямую присваиваем GenderType
+        }
         Ward updated = wardRepository.save(ward);
         Department department = departmentRepository.findById(updated.getDepartmentId())
                 .orElseThrow(() -> new DepartmentNotFoundException("Department not found"));
@@ -75,6 +81,10 @@ public class WardService {
     public void deleteWard(Long id) {
         if (!wardRepository.existsById(id)) {
             throw new WardNotFoundException("Ward not found with id: " + id);
+        }
+
+        if (hospitalizationRepository.existsByWardIdAndDischargeDateIsNull(id)) {
+            throw new WardHasActivePatientsException("Невозможно удалить палату: в ней есть невыписанные пациенты. Сначала выпишите их.");
         }
         wardRepository.deleteById(id);
     }
@@ -105,7 +115,7 @@ public class WardService {
                 .departmentName(departmentName)
                 .capacity(ward.getCapacity())
                 .currentOccupancy(ward.getCurrentOccupancy())
-                .genderType(ward.getGenderType())
+                .genderType(ward.getGenderType().name()) // enum -> строка
                 .createdAt(ward.getCreatedAt())
                 .updatedAt(ward.getUpdatedAt())
                 .build();

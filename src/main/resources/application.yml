@@ -18,6 +18,8 @@ spring:
     store-type: none
 
 app:
+  auth-service:
+    url: http://localhost:8080
   patient-service:
     url: http://localhost:8081
   schedule-service:

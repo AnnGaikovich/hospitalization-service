@@ -26,7 +26,6 @@ databaseChangeLog:
             referencedTableName: departments
             referencedColumnNames: id
             onDelete: RESTRICT
-        - addCheckConstraint:
-            constraintName: chk_gender_type
-            tableName: wards
-            condition: gender_type IN ('M', 'F')
+        - sql:
+            comment: "Add check constraint for gender_type column"
+            sql: "ALTER TABLE wards ADD CONSTRAINT chk_gender_type CHECK (gender_type IN ('M', 'F'))"

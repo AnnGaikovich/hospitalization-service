@@ -14,9 +14,10 @@ public class SwaggerConfig {
     @Bean
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
-                .info(new Info().title("Hospitalization Service API")
+                .info(new Info()
+                        .title("Hospitalization Service API")
                         .version("1.0")
-                        .description("Управление госпитализациями, палатами и отделениями"))
+                        .description("Microservice for managing hospitalizations, wards, and departments. Includes automatic ward assignment based on patient gender and occupancy optimization."))
                 .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
                 .components(new Components()
                         .addSecuritySchemes("bearerAuth",

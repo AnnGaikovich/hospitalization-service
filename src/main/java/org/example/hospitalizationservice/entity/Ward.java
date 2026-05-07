@@ -2,6 +2,7 @@ package org.example.hospitalizationservice.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.example.hospitalizationservice.enums.GenderType;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -34,8 +35,9 @@ public class Ward {
     @Column(name = "current_occupancy", nullable = false)
     private Integer currentOccupancy;
 
+    @Enumerated(EnumType.STRING)  // "M"/"F"
     @Column(name = "gender_type", nullable = false, length = 1)
-    private String genderType; // 'M' or 'F'
+    private GenderType genderType;
 
     @CreatedDate
     @Column(name = "created_at", updatable = false)

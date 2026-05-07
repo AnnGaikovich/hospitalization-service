@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+
+  hospitalization-db:
+    image: postgres:17
+    container_name: hospitalization-db
+    environment:
+      POSTGRES_DB: hospitalization_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+    ports:
+      - "5435:5432"
+    volumes:
+      - hospitalization-db-data:/var/lib/postgresql/data
+    networks:
+      - hms-network
+
+  hospitalization-service:
+    build: .
+    container_name: hospitalization-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - hospitalization-db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://hospitalization-db:5432/hospitalization_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 123456
+      APP_AUTH_SERVICE_URL: http://auth-service:8080
+      APP_PATIENT_SERVICE_URL: http://patient-service:8081
+      APP_SCHEDULE_SERVICE_URL: http://schedule-service:8082
+      APP_JWT_PUBLIC_KEY: classpath:keys/public.pem
+    networks:
+      - hms-network
+
+networks:
+  hms-network:
+    driver: bridge
+
+volumes:
+  hospitalization-db-data:

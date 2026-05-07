@@ -22,7 +22,7 @@ public class PatientServiceClient {
     private String patientServiceUrl;
 
     public PatientInfoDTO getPatientInfo(Long patientId) {
-        String url = patientServiceUrl + "/api/patients/" + patientId;
+        String url = patientServiceUrl + "/api/internal/patients/" + patientId;  // новый путь
         try {
             ResponseEntity<PatientInfoDTO> response = restTemplate.getForEntity(url, PatientInfoDTO.class);
             return response.getBody();

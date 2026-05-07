@@ -8,5 +8,8 @@ import java.util.List;
 public interface HospitalizationRepository extends JpaRepository<Hospitalization, Long> {
     List<Hospitalization> findByPatientId(Long patientId);
     List<Hospitalization> findByWardId(Long wardId);
-    List<Hospitalization> findByDischargeDateIsNull(); // активные госпитализации
+    List<Hospitalization> findByDischargeDateIsNull();
+    List<Hospitalization> findAll();
+    boolean existsByWardIdAndDischargeDateIsNull(Long wardId);
+    boolean existsByPatientIdAndDischargeDateIsNull(Long patientId);
 }
